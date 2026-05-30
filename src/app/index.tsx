@@ -1,98 +1,166 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// ============================================================
+// DevSnippets - Splash Screen (Animated)
+// ============================================================
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import React, { useEffect } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  withDelay,
+  withSequence,
+  runOnJS,
+  Easing,
+} from 'react-native-reanimated';
+import { palette } from '@/constants/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+export default function SplashScreen() {
+  const router = useRouter();
+
+  const logoScale = useSharedValue(0.3);
+  const logoOpacity = useSharedValue(0);
+  const titleOpacity = useSharedValue(0);
+  const titleTranslateY = useSharedValue(10);
+  const subtitleOpacity = useSharedValue(0);
+  const containerOpacity = useSharedValue(1);
+
+  const navigateToHome = () => {
+    router.replace('/(tabs)');
+  };
+
+  useEffect(() => {
+    // Logo appears
+    logoOpacity.value = withTiming(1, { duration: 400, easing: Easing.out(Easing.cubic) });
+    logoScale.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.back(1.5)) });
+
+    // Title slides up
+    titleOpacity.value = withDelay(300, withTiming(1, { duration: 400 }));
+    titleTranslateY.value = withDelay(300, withTiming(0, { duration: 400, easing: Easing.out(Easing.cubic) }));
+
+    // Subtitle fades in
+    subtitleOpacity.value = withDelay(550, withTiming(1, { duration: 350 }));
+
+    // Fade out and navigate
+    containerOpacity.value = withDelay(
+      1800,
+      withTiming(0, { duration: 300 }, (finished) => {
+        if (finished) {
+          runOnJS(navigateToHome)();
+        }
+      })
     );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  }, []);
+
+  const logoAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: logoOpacity.value,
+    transform: [{ scale: logoScale.value }],
+  }));
+
+  const titleAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: titleOpacity.value,
+    transform: [{ translateY: titleTranslateY.value }],
+  }));
+
+  const subtitleAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: subtitleOpacity.value,
+  }));
+
+  const containerAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: containerOpacity.value,
+  }));
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <Animated.View style={[styles.container, containerAnimatedStyle]}>
+      {/* Logo mark */}
+      <Animated.View style={[styles.logoContainer, logoAnimatedStyle]}>
+        <View style={styles.logoMark}>
+          <View style={[styles.logoDot, styles.dotTopLeft, { backgroundColor: palette.accent }]} />
+          <View style={[styles.logoDot, styles.dotTopRight, { backgroundColor: palette.green }]} />
+          <View style={[styles.logoDot, styles.dotBottomLeft, { backgroundColor: palette.yellow }]} />
+          <View style={[styles.logoDot, styles.dotBottomRight, { backgroundColor: palette.red }]} />
+          <View style={styles.logoCenter}>
+            <Text style={styles.logoCenterText}>◇</Text>
+          </View>
+        </View>
+      </Animated.View>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      {/* Title */}
+      <Animated.View style={titleAnimatedStyle}>
+        <Text style={styles.title}>DevSnippets</Text>
+      </Animated.View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      {/* Subtitle */}
+      <Animated.View style={subtitleAnimatedStyle}>
+        <Text style={styles.subtitle}>Code snippets, organized.</Text>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
+    backgroundColor: '#1A1D21',
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  },
+  logoContainer: {
+    marginBottom: 24,
+  },
+  logoMark: {
+    width: 64,
+    height: 64,
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoDot: {
+    position: 'absolute',
+    width: 14,
+    height: 14,
+    borderRadius: 4,
+  },
+  dotTopLeft: {
+    top: 0,
+    left: 6,
+  },
+  dotTopRight: {
+    top: 0,
+    right: 6,
+  },
+  dotBottomLeft: {
+    bottom: 0,
+    left: 6,
+  },
+  dotBottomRight: {
+    bottom: 0,
+    right: 6,
+  },
+  logoCenter: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: '#611F69',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoCenterText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '300',
   },
   title: {
-    textAlign: 'center',
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  subtitle: {
+    fontSize: 14,
+    color: '#ABABAD',
+    marginTop: 6,
+    fontWeight: '400',
   },
 });

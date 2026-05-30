@@ -1,16 +1,65 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import React from 'react';
-import { useColorScheme } from 'react-native';
+// ============================================================
+// DevSnippets AI - Root Layout
+// ============================================================
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import 'react-native-get-random-values';
+import React, { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { StyleSheet } from 'react-native';
+import { useAppStore } from '@/store';
+import { useSnippetsStore } from '@/store';
+import { seedDatabase } from '@/database/seed';
+import { ensureDirectories } from '@/services/file-system';
+import { Toast } from '@/components/ui/toast';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const initialize = useAppStore((s) => s.initialize);
+  const themeMode = useAppStore((s) => s.themeMode);
+  const loadSnippets = useSnippetsStore((s) => s.loadSnippets);
+  const loadStatistics = useSnippetsStore((s) => s.loadStatistics);
+
+  useEffect(() => {
+    async function boot() {
+      await initialize();
+      await ensureDirectories();
+      await seedDatabase();
+      await loadSnippets();
+      await loadStatistics();
+    }
+    boot();
+  }, []);
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+      <Toast />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          contentStyle: { backgroundColor: themeMode === 'dark' ? '#1A1D21' : '#FFFFFF' },
+        }}
+      >
+        <Stack.Screen name="index" options={{ animation: 'none' }} />
+        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        <Stack.Screen
+          name="create"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen name="snippet/[id]" />
+        <Stack.Screen
+          name="ai-explain"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+      </Stack>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
