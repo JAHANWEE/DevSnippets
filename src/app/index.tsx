@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { palette } from '@/constants/theme';
 import { CodeIcon } from '@/components/icons';
+import { isOnboardingComplete } from '@/services/storage';
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -28,7 +29,13 @@ export default function SplashScreen() {
   const containerOpacity = useSharedValue(1);
 
   const navigateToHome = () => {
-    router.replace('/(tabs)');
+    isOnboardingComplete().then((complete) => {
+      if (complete) {
+        router.replace('/(tabs)');
+      } else {
+        router.replace('/onboarding');
+      }
+    });
   };
 
   useEffect(() => {

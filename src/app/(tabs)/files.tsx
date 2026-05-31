@@ -5,6 +5,7 @@
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/hooks';
 import { useHaptics } from '@/hooks';
 import { useFilesStore } from '@/store';
@@ -19,6 +20,7 @@ import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 export default function FilesScreen() {
   const { theme } = useTheme();
   const haptics = useHaptics();
+  const router = useRouter();
   const {
     files,
     currentPath,
@@ -138,7 +140,11 @@ export default function FilesScreen() {
               <Pressable
                 key={item.path}
                 onPress={() => {
-                  if (item.isDirectory) navigateTo(item.path + '/');
+                  if (item.isDirectory) {
+                    navigateTo(item.path + '/');
+                  } else {
+                    router.push({ pathname: '/file-viewer', params: { path: item.path, name: item.name } });
+                  }
                 }}
                 onLongPress={() => handleDelete(item.path, item.name)}
                 style={({ pressed }) => [

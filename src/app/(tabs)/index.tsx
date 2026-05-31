@@ -77,15 +77,17 @@ export default function HomeScreen() {
         />
 
         {/* Stats Row */}
-        <View style={[styles.statsRow, { borderColor: theme.border }]}>
-          <StatCard icon="snippets" label="Snippets" value={statistics.totalSnippets} />
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <StatCard icon="starred" label="Starred" value={statistics.totalFavorites} />
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <StatCard icon="languages" label="Languages" value={statistics.totalLanguages} />
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <StatCard icon="files" label="Files" value={statistics.totalFiles} />
-        </View>
+        <Pressable onPress={() => router.push('/stats')}>
+          <View style={[styles.statsRow, { borderColor: theme.border }]}>
+            <StatCard icon="snippets" label="Snippets" value={statistics.totalSnippets} />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <StatCard icon="starred" label="Starred" value={statistics.totalFavorites} />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <StatCard icon="languages" label="Languages" value={statistics.totalLanguages} />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <StatCard icon="files" label="Files" value={statistics.totalFiles} />
+          </View>
+        </Pressable>
 
         {/* Section: Recent */}
         <View style={styles.section}>

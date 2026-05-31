@@ -4,6 +4,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/hooks';
 import { useHaptics } from '@/hooks';
 import { useAppStore, useSnippetsStore } from '@/store';
@@ -20,6 +21,7 @@ import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 export default function SettingsScreen() {
   const { theme } = useTheme();
   const haptics = useHaptics();
+  const router = useRouter();
   const { themeMode, toggleTheme, aiProvider, setAIProvider, showToast } = useAppStore();
   const { snippets } = useSnippetsStore();
 
@@ -154,6 +156,14 @@ export default function SettingsScreen() {
           <Pressable onPress={handleExport} style={[styles.row, { borderBottomColor: theme.border }]}>
             <Text style={[styles.rowLabel, { color: theme.text }]}>Export all snippets</Text>
             <Text style={[styles.rowValue, { color: theme.textSecondary }]}>JSON</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push('/import')} style={[styles.row, { borderBottomColor: theme.border }]}>
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Import snippets</Text>
+            <Text style={[styles.rowValue, { color: theme.textSecondary }]}>JSON</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push('/stats')} style={[styles.row, { borderBottomColor: theme.border }]}>
+            <Text style={[styles.rowLabel, { color: theme.text }]}>Statistics</Text>
+            <Text style={[styles.rowValue, { color: theme.textSecondary }]}>{snippets.length} snippets</Text>
           </Pressable>
           <View style={styles.row}>
             <Text style={[styles.rowLabel, { color: theme.text }]}>Storage</Text>

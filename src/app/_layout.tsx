@@ -1,9 +1,9 @@
 // ============================================================
-// DevSnippets AI - Root Layout
+// DevSnippets - Root Layout
 // ============================================================
 
 import 'react-native-get-random-values';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -12,6 +12,7 @@ import { useAppStore } from '@/store';
 import { useSnippetsStore } from '@/store';
 import { seedDatabase } from '@/database/seed';
 import { ensureDirectories } from '@/services/file-system';
+import { isOnboardingComplete } from '@/services/storage';
 import { Toast } from '@/components/ui/toast';
 
 export default function RootLayout() {
@@ -43,6 +44,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ animation: 'none' }} />
+        <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen
           name="create"
@@ -53,6 +55,12 @@ export default function RootLayout() {
           name="ai-explain"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
+        <Stack.Screen
+          name="import"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen name="stats" />
+        <Stack.Screen name="file-viewer" />
       </Stack>
     </GestureHandlerRootView>
   );
