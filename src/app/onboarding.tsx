@@ -1,49 +1,57 @@
 // ============================================================
-// DevSnippets - Onboarding Screen
+// DevSnippets - Onboarding Screen (Swipeable full-screen)
 // ============================================================
 
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Dimensions } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Dimensions,
+  Image,
+  FlatList,
+  ViewToken,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  FadeIn,
-} from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useHaptics } from '@/hooks';
 import { setOnboardingComplete } from '@/services/storage';
-import { CodeIcon, StarIcon, BoltIcon, FolderIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { palette, borderRadius, fontSize, spacing } from '@/constants/theme';
+import { borderRadius, fontSize } from '@/constants/theme';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 interface OnboardingStep {
-  icon: React.ReactNode;
+  id: string;
+  image: any;
   title: string;
   description: string;
 }
 
 const STEPS: OnboardingStep[] = [
   {
-    icon: <CodeIcon size={32} color={palette.accent} />,
+    id: '1',
+    image: require('@/assets/car_dev1.jpeg'),
     title: 'Save code snippets',
     description: 'Store and organize your most-used code patterns, functions, and templates locally on your device.',
   },
   {
-    icon: <StarIcon size={32} color={palette.yellow} />,
+    id: '2',
+    image: require('@/assets/cat_dev2.jpeg'),
     title: 'Organize with tags',
     description: 'Use languages, tags, favorites, and pins to keep your snippets structured and easy to find.',
   },
   {
-    icon: <BoltIcon size={32} color={palette.accent} />,
+    id: '3',
+    image: require('@/assets/cat_dev3.jpeg'),
     title: 'AI-powered explanations',
     description: 'Get instant code explanations, improvement suggestions, and bug detection from OpenAI, Gemini, or Claude.',
   },
   {
-    icon: <FolderIcon size={32} color={palette.green} />,
+    id: '4',
+    image: require('@/assets/cat_dev4.jpeg'),
     title: 'Works offline',
     description: 'Everything is stored locally with SQLite. No account needed. Your data stays on your device.',
   },
@@ -54,15 +62,7 @@ export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const haptics = useHaptics();
   const [currentStep, setCurrentStep] = useState(0);
-
-  const handleNext = () => {
-    haptics.light();
-    if (currentStep < STEPS.length - 1) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      handleComplete();
-    }
-  };
+  const flatListRef = useRef<FlatList>(null);
 
   const handleSkip = () => {
     handleComplete();
@@ -74,48 +74,85 @@ export default function OnboardingScreen() {
     router.replace('/(tabs)');
   };
 
-  const step = STEPS[currentStep];
+  const onViewableItemsChanged = useRef(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      if (viewableItems.length > 0 && viewableItems[0].index != null) {
+        setCurrentStep(viewableItems[0].index);
+      }
+    }
+  ).current;
+
+  const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current;
+
+  const isLastStep = currentStep === STEPS.length - 1;
+
+  const renderItem = ({ item }: { item: OnboardingStep }) => (
+    <View style={styles.slide}>
+      <Image source={item.image} style={styles.backgroundImage} resizeMode="cover" />
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.2)', 'rgba(0,0,0,0.8)', '#000000']}
+        locations={[0, 0.4, 0.65, 1]}
+        style={styles.gradient}
+      />
+    </View>
+  );
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }]}>
-      {/* Skip */}
-      <View style={styles.topRow}>
-        <View />
-        {currentStep < STEPS.length - 1 && (
-          <Pressable onPress={handleSkip} hitSlop={8}>
-            <Text style={styles.skipText}>Skip</Text>
-          </Pressable>
-        )}
-      </View>
+    <View style={styles.container}>
+      {/* Swipeable images */}
+      <FlatList
+        ref={flatListRef}
+        data={STEPS}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        bounces={false}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+        style={StyleSheet.absoluteFill}
+      />
 
-      {/* Content */}
-      <Animated.View key={currentStep} entering={FadeIn.duration(300)} style={styles.content}>
-        <View style={styles.iconContainer}>{step.icon}</View>
-        <Text style={styles.title}>{step.title}</Text>
-        <Text style={styles.description}>{step.description}</Text>
-      </Animated.View>
+      {/* Skip button */}
+      {!isLastStep && (
+        <Pressable
+          onPress={handleSkip}
+          hitSlop={12}
+          style={[styles.skipBtn, { top: insets.top + 16 }]}
+        >
+          <Text style={styles.skipText}>Skip</Text>
+        </Pressable>
+      )}
 
-      {/* Dots */}
-      <View style={styles.dotsRow}>
-        {STEPS.map((_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.dot,
-              i === currentStep && styles.dotActive,
-            ]}
+      {/* Bottom content */}
+      <View style={[styles.bottomContent, { paddingBottom: insets.bottom + 20 }]} pointerEvents="box-none">
+        <Text style={styles.title}>{STEPS[currentStep].title}</Text>
+        <Text style={styles.description}>{STEPS[currentStep].description}</Text>
+
+        {/* Dots */}
+        <View style={styles.dotsRow}>
+          {STEPS.map((_, i) => (
+            <View
+              key={i}
+              style={[styles.dot, i === currentStep && styles.dotActive]}
+            />
+          ))}
+        </View>
+
+        {/* Get started button on last slide */}
+        {isLastStep && (
+          <Button
+            title="Get started"
+            onPress={handleComplete}
+            fullWidth
+            size="lg"
           />
-        ))}
-      </View>
+        )}
 
-      {/* Action */}
-      <View style={styles.actionRow}>
-        <Button
-          title={currentStep === STEPS.length - 1 ? 'Get started' : 'Continue'}
-          onPress={handleNext}
-          fullWidth
-          size="lg"
-        />
+        {!isLastStep && (
+          <Text style={styles.swipeHint}>Swipe to continue</Text>
+        )}
       </View>
     </View>
   );
@@ -124,65 +161,71 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1A1D21',
-    paddingHorizontal: 24,
+    backgroundColor: '#000000',
   },
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 40,
+  slide: {
+    width,
+    height,
+  },
+  backgroundImage: {
+    width,
+    height,
+  },
+  gradient: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  skipBtn: {
+    position: 'absolute',
+    right: 20,
+    zIndex: 10,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: borderRadius.full,
   },
   skipText: {
-    color: '#ABABAD',
+    color: '#FFFFFF',
     fontSize: fontSize.caption,
     fontWeight: '500',
   },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  iconContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: borderRadius.xl,
-    backgroundColor: '#222529',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
+  bottomContent: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 24,
   },
   title: {
-    fontSize: fontSize.xl,
+    fontSize: 28,
     fontWeight: '700',
     color: '#FFFFFF',
-    textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   description: {
     fontSize: fontSize.body,
-    color: '#ABABAD',
-    textAlign: 'center',
+    color: 'rgba(255,255,255,0.7)',
     lineHeight: 22,
+    marginBottom: 24,
   },
   dotsRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
     gap: 8,
-    marginBottom: 32,
+    marginBottom: 20,
   },
   dot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#3F4044',
+    backgroundColor: 'rgba(255,255,255,0.3)',
   },
   dotActive: {
-    backgroundColor: palette.accent,
+    backgroundColor: '#FFFFFF',
     width: 20,
   },
-  actionRow: {
-    paddingHorizontal: 8,
+  swipeHint: {
+    color: 'rgba(255,255,255,0.4)',
+    fontSize: fontSize.caption,
+    textAlign: 'center',
+    marginBottom: 8,
   },
 });
