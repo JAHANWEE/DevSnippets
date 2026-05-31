@@ -8,7 +8,7 @@ import { useTheme } from '@/hooks';
 import { useHaptics } from '@/hooks';
 import { Snippet } from '@/types';
 import { Badge } from './ui/badge';
-import { StarIcon, PinIcon, JSIcon, TSIcon, PythonIcon, GoIcon, RustIcon, GenericLangIcon } from './icons';
+import { StarIcon, PinIcon, JSIcon, TSIcon, ReactIcon, PythonIcon, GoIcon, RustIcon, JavaIcon, CppIcon, SwiftIcon, KotlinIcon, HtmlIcon, CssIcon, SqlIcon, ShellIcon, GenericLangIcon } from './icons';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 import { formatRelativeTime } from '@/utils';
 
@@ -22,17 +22,34 @@ interface SnippetCardProps {
 function LanguageIcon({ language, size = 16 }: { language: string; size?: number }) {
   switch (language) {
     case 'JavaScript':
-    case 'React':
-    case 'React Native':
       return <JSIcon size={size} />;
     case 'TypeScript':
       return <TSIcon size={size} />;
+    case 'React':
+    case 'React Native':
+      return <ReactIcon size={size} />;
     case 'Python':
       return <PythonIcon size={size} />;
+    case 'Java':
+      return <JavaIcon size={size} />;
+    case 'C++':
+      return <CppIcon size={size} />;
     case 'Go':
       return <GoIcon size={size} />;
     case 'Rust':
       return <RustIcon size={size} />;
+    case 'Swift':
+      return <SwiftIcon size={size} />;
+    case 'Kotlin':
+      return <KotlinIcon size={size} />;
+    case 'HTML':
+      return <HtmlIcon size={size} />;
+    case 'CSS':
+      return <CssIcon size={size} />;
+    case 'SQL':
+      return <SqlIcon size={size} />;
+    case 'Shell':
+      return <ShellIcon size={size} />;
     default:
       return <GenericLangIcon size={size} />;
   }

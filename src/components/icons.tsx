@@ -32,7 +32,6 @@ import {
   Cloud,
   ArrowLeft,
 } from 'lucide-react-native';
-import Svg, { Rect, Path } from 'react-native-svg';
 
 interface IconProps {
   size?: number;
@@ -145,50 +144,76 @@ export function CloudIcon({ size = 16, color = '#ABABAD' }: IconProps) {
   return <Cloud size={size} color={color} strokeWidth={1.8} />;
 }
 
-// Language badge icons (colored squares with letters)
+// Language badge icons (actual logos from devicons)
+import JavaScriptLogo from '@/assets/images/languages/javascript.svg';
+import TypeScriptLogo from '@/assets/images/languages/typescript.svg';
+import ReactLogo from '@/assets/images/languages/react.svg';
+import PythonLogo from '@/assets/images/languages/python.svg';
+import JavaLogo from '@/assets/images/languages/java.svg';
+import CppLogo from '@/assets/images/languages/cplusplus.svg';
+import GoLogo from '@/assets/images/languages/go.svg';
+import RustLogo from '@/assets/images/languages/rust.svg';
+import SwiftLogo from '@/assets/images/languages/swift.svg';
+import KotlinLogo from '@/assets/images/languages/kotlin.svg';
+import HtmlLogo from '@/assets/images/languages/html.svg';
+import CssLogo from '@/assets/images/languages/css.svg';
+import SqlLogo from '@/assets/images/languages/sql.svg';
+import ShellLogo from '@/assets/images/languages/shell.svg';
+
 export function JSIcon({ size = 16 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 16 16">
-      <Rect width={16} height={16} rx={3} fill="#F7DF1E" />
-      <Path d="M4.5 12.3c.3.5.7.8 1.3.8.5 0 .9-.3.9-.7 0-.5-.4-.7-1-1l-.3-.1c-1-.4-1.7-1-1.7-2.1 0-1 .8-1.8 2-1.8.9 0 1.5.3 1.9 1.1l-1 .7c-.2-.4-.5-.6-.9-.6-.4 0-.6.2-.6.5 0 .4.2.5.8.8l.3.1c1.2.5 1.9 1 1.9 2.2 0 1.2-1 1.9-2.3 1.9-1.3 0-2.1-.6-2.5-1.4l1.2-.4zm5.2 0c.2.4.4.7.9.7.4 0 .7-.2.7-.7V8.2h1.4v4.2c0 1.1-.7 1.7-1.7 1.7-1 0-1.5-.5-1.8-1.1l1.1-.5h-.6z" fill="#000" />
-    </Svg>
-  );
+  return <JavaScriptLogo width={size} height={size} />;
 }
 
 export function TSIcon({ size = 16 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 16 16">
-      <Rect width={16} height={16} rx={3} fill="#3178C6" />
-      <Path d="M4 8.5h1.5V13h1.2V8.5H8.2V7.5H4v1zm5.5-1v1h1.5V13h1.2V8.5H13.7v-1h-4.2z" fill="#FFF" />
-    </Svg>
-  );
+  return <TypeScriptLogo width={size} height={size} />;
+}
+
+export function ReactIcon({ size = 16 }: { size?: number }) {
+  return <ReactLogo width={size} height={size} />;
 }
 
 export function PythonIcon({ size = 16 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 16 16">
-      <Rect width={16} height={16} rx={3} fill="#3776AB" />
-      <Path d="M5.5 3C4.7 3 4 3.7 4 4.5V7h4v.5H5C3.9 7.5 3 8.4 3 9.5v2C3 12.3 3.7 13 4.5 13H6l.5-.5V10h3.5v-.5H7V9h4c.6 0 1-.4 1-1V5.5C12 4.7 11.3 4 10.5 4H8.5l-.5.5V7H5V4.5c0-.3.2-.5.5-.5h1V3h-1zM6 4.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1zm4 6a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z" fill="#FFF" />
-    </Svg>
-  );
+  return <PythonLogo width={size} height={size} />;
+}
+
+export function JavaIcon({ size = 16 }: { size?: number }) {
+  return <JavaLogo width={size} height={size} />;
+}
+
+export function CppIcon({ size = 16 }: { size?: number }) {
+  return <CppLogo width={size} height={size} />;
 }
 
 export function GoIcon({ size = 16 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 16 16">
-      <Rect width={16} height={16} rx={3} fill="#00ADD8" />
-      <Path d="M4 7.5h2.5v1H4v-1zm5.5 0H12v1H9.5v-1zM7 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z" fill="#FFF" />
-    </Svg>
-  );
+  return <GoLogo width={size} height={size} />;
 }
 
 export function RustIcon({ size = 16 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 16 16">
-      <Rect width={16} height={16} rx={3} fill="#CE422B" />
-      <Path d="M8 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z" fill="#FFF" />
-    </Svg>
-  );
+  return <RustLogo width={size} height={size} />;
+}
+
+export function SwiftIcon({ size = 16 }: { size?: number }) {
+  return <SwiftLogo width={size} height={size} />;
+}
+
+export function KotlinIcon({ size = 16 }: { size?: number }) {
+  return <KotlinLogo width={size} height={size} />;
+}
+
+export function HtmlIcon({ size = 16 }: { size?: number }) {
+  return <HtmlLogo width={size} height={size} />;
+}
+
+export function CssIcon({ size = 16 }: { size?: number }) {
+  return <CssLogo width={size} height={size} />;
+}
+
+export function SqlIcon({ size = 16 }: { size?: number }) {
+  return <SqlLogo width={size} height={size} />;
+}
+
+export function ShellIcon({ size = 16 }: { size?: number }) {
+  return <ShellLogo width={size} height={size} />;
 }
 
 export function GenericLangIcon({ size = 16, color = '#ABABAD' }: IconProps) {
