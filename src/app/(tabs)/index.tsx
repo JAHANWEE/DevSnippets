@@ -6,7 +6,7 @@ import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { useTheme } from '@/hooks';
+import { useTheme, useDrawer } from '@/hooks';
 import { useSnippetsStore } from '@/store';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { SearchBar } from '@/components/ui/search-bar';
@@ -15,12 +15,14 @@ import { FAB } from '@/components/ui/fab';
 import { SnippetCard } from '@/components/snippet-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
+import { DrawerMenu } from '@/components/drawer-menu';
 import { PlusIcon } from '@/components/icons';
 import { fontSize, spacing, palette, borderRadius } from '@/constants/theme';
 
 export default function HomeScreen() {
   const { theme } = useTheme();
   const router = useRouter();
+  const drawer = useDrawer();
   const {
     recentSnippets,
     statistics,
@@ -49,6 +51,9 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      {/* Drawer */}
+      <DrawerMenu isOpen={drawer.isOpen} onClose={drawer.close} progress={drawer.progress} />
+
       <ScreenContainer
         refreshing={false}
         onRefresh={() => {
@@ -58,7 +63,14 @@ export default function HomeScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.text }]}>DevSnippets</Text>
+          <View style={styles.headerLeft}>
+            <Pressable onPress={drawer.open} style={styles.avatarBtn}>
+              <View style={styles.miniAvatar}>
+                <Text style={styles.miniAvatarText}>D</Text>
+              </View>
+            </Pressable>
+            <Text style={[styles.title, { color: theme.text }]}>DevSnippets</Text>
+          </View>
           <Pressable
             onPress={() => router.push('/create')}
             style={[styles.newBtn, { borderColor: theme.border }]}
@@ -135,6 +147,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: spacing.lg,
     marginBottom: spacing.lg,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  avatarBtn: {
+    padding: 2,
+  },
+  miniAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#1E293B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#2EB67D',
+  },
+  miniAvatarText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
   },
   title: {
     fontSize: fontSize.screenTitle,
