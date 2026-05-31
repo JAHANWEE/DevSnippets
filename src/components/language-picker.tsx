@@ -6,6 +6,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useTheme } from '@/hooks';
 import { LANGUAGES } from '@/types';
+import { JSIcon, TSIcon, PythonIcon, GoIcon, RustIcon, GenericLangIcon } from '@/components/icons';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 
 interface LanguagePickerProps {
@@ -13,24 +14,24 @@ interface LanguagePickerProps {
   onSelect: (language: string) => void;
 }
 
-const LANGUAGE_ICONS: Record<string, string> = {
-  JavaScript: '🟨',
-  TypeScript: '🔷',
-  React: '⚛️',
-  'React Native': '📱',
-  Python: '🐍',
-  Java: '☕',
-  'C++': '⚙️',
-  Go: '🐹',
-  Rust: '🦀',
-  Swift: '🍎',
-  Kotlin: '🟣',
-  HTML: '🌐',
-  CSS: '🎨',
-  SQL: '🗃️',
-  Shell: '💻',
-  Other: '📄',
-};
+function LangIcon({ lang }: { lang: string }) {
+  switch (lang) {
+    case 'JavaScript':
+    case 'React':
+    case 'React Native':
+      return <JSIcon size={14} />;
+    case 'TypeScript':
+      return <TSIcon size={14} />;
+    case 'Python':
+      return <PythonIcon size={14} />;
+    case 'Go':
+      return <GoIcon size={14} />;
+    case 'Rust':
+      return <RustIcon size={14} />;
+    default:
+      return <GenericLangIcon size={14} />;
+  }
+}
 
 export function LanguagePicker({ selected, onSelect }: LanguagePickerProps) {
   const { theme } = useTheme();
@@ -53,7 +54,7 @@ export function LanguagePicker({ selected, onSelect }: LanguagePickerProps) {
             },
           ]}
         >
-          <Text style={styles.icon}>{LANGUAGE_ICONS[lang] || '📄'}</Text>
+          <LangIcon lang={lang} />
           <Text
             style={[
               styles.label,
@@ -109,7 +110,7 @@ export function LanguageFilter({
             },
           ]}
         >
-          <Text style={styles.icon}>{LANGUAGE_ICONS[lang] || '📄'}</Text>
+          <LangIcon lang={lang} />
           <Text
             style={[
               styles.label,
@@ -136,10 +137,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: borderRadius.md,
     borderWidth: 1,
-    gap: 4,
-  },
-  icon: {
-    fontSize: 12,
+    gap: 5,
   },
   label: {
     fontSize: fontSize.xs,

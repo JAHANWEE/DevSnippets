@@ -12,6 +12,7 @@ import { useAppStore } from '@/store';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code-block';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ChevronLeftIcon, BoltIcon } from '@/components/icons';
 import { copyToClipboard } from '@/services/export';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 
@@ -59,8 +60,9 @@ export default function AIExplainScreen() {
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
       {/* Header */}
       <View style={[styles.topBar, { borderBottomColor: theme.border }]}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <Text style={[styles.backText, { color: theme.textSecondary }]}>← Close</Text>
+        <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backBtn}>
+          <ChevronLeftIcon size={16} color={theme.textSecondary} />
+          <Text style={[styles.backText, { color: theme.textSecondary }]}>Close</Text>
         </Pressable>
         <Text style={[styles.headerTitle, { color: theme.text }]}>AI Assistant</Text>
         <View style={{ width: 50 }} />
@@ -86,7 +88,7 @@ export default function AIExplainScreen() {
         {/* AI response */}
         <View style={styles.messageRow}>
           <View style={[styles.avatar, { backgroundColor: palette.accent }]}>
-            <Text style={styles.avatarText}>⚡</Text>
+            <BoltIcon size={14} color="#FFFFFF" />
           </View>
           <View style={styles.messageContent}>
             <Text style={[styles.messageSender, { color: theme.text }]}>DevSnippets AI</Text>
@@ -196,6 +198,11 @@ const styles = StyleSheet.create({
   backText: {
     fontSize: fontSize.caption,
     fontWeight: '500',
+  },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   headerTitle: {
     fontSize: fontSize.body,

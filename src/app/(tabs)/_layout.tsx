@@ -1,12 +1,12 @@
 // ============================================================
-// DevSnippets - Tab Layout (Slack sidebar-style navigation)
+// DevSnippets - Tab Layout
 // ============================================================
 
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Text, StyleSheet } from 'react-native';
 import { useTheme } from '@/hooks';
 import { palette } from '@/constants/theme';
+import { HomeIcon, CodeIcon, StarIcon, FolderIcon, SettingsIcon } from '@/components/icons';
 
 export default function TabLayout() {
   const { theme, themeMode } = useTheme();
@@ -36,57 +36,37 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ focused }) => (
-            <Text style={[styles.icon, focused && styles.active]}>⌂</Text>
-          ),
+          tabBarIcon: ({ color }) => <HomeIcon color={color} size={20} />,
         }}
       />
       <Tabs.Screen
         name="snippets"
         options={{
           title: 'Snippets',
-          tabBarIcon: ({ focused }) => (
-            <Text style={[styles.icon, focused && styles.active]}>◇</Text>
-          ),
+          tabBarIcon: ({ color }) => <CodeIcon color={color} size={20} />,
         }}
       />
       <Tabs.Screen
         name="favorites"
         options={{
           title: 'Starred',
-          tabBarIcon: ({ focused }) => (
-            <Text style={[styles.icon, focused && styles.active]}>★</Text>
-          ),
+          tabBarIcon: ({ color }) => <StarIcon color={color} size={20} />,
         }}
       />
       <Tabs.Screen
         name="files"
         options={{
           title: 'Files',
-          tabBarIcon: ({ focused }) => (
-            <Text style={[styles.icon, focused && styles.active]}>▤</Text>
-          ),
+          tabBarIcon: ({ color }) => <FolderIcon color={color} size={20} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
-          tabBarIcon: ({ focused }) => (
-            <Text style={[styles.icon, focused && styles.active]}>⚙</Text>
-          ),
+          tabBarIcon: ({ color }) => <SettingsIcon color={color} size={20} />,
         }}
       />
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  icon: {
-    fontSize: 20,
-    color: '#9B9B9D',
-  },
-  active: {
-    color: '#FFFFFF',
-  },
-});

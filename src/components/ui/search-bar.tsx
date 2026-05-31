@@ -1,10 +1,11 @@
 // ============================================================
-// DevSnippets - Search Bar (Raycast-style command palette feel)
+// DevSnippets - Search Bar (Raycast-style)
 // ============================================================
 
 import React from 'react';
-import { View, TextInput, StyleSheet, Pressable, Text } from 'react-native';
+import { View, TextInput, StyleSheet, Pressable } from 'react-native';
 import { useTheme } from '@/hooks';
+import { SearchIcon, CloseIcon } from '@/components/icons';
 import { borderRadius, fontSize, spacing } from '@/constants/theme';
 
 interface SearchBarProps {
@@ -24,7 +25,7 @@ export function SearchBar({
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background, borderColor: theme.border }]}>
-      <Text style={[styles.searchIcon, { color: theme.textSecondary }]}>⌘</Text>
+      <SearchIcon size={14} color={theme.textSecondary} />
       <TextInput
         style={[styles.input, { color: theme.text }]}
         value={value}
@@ -36,7 +37,7 @@ export function SearchBar({
       />
       {value.length > 0 && (
         <Pressable onPress={onClear} hitSlop={8}>
-          <Text style={[styles.clearText, { color: theme.textSecondary }]}>✕</Text>
+          <CloseIcon size={14} color={theme.textSecondary} />
         </Pressable>
       )}
     </View>
@@ -49,22 +50,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: borderRadius.md,
     borderWidth: 1,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 10,
     height: 38,
     marginBottom: spacing.lg,
-  },
-  searchIcon: {
-    fontSize: 13,
-    marginRight: spacing.sm,
-    fontWeight: '600',
+    gap: 8,
   },
   input: {
     flex: 1,
     fontSize: fontSize.body,
     paddingVertical: 0,
-  },
-  clearText: {
-    fontSize: 12,
-    fontWeight: '600',
   },
 });

@@ -1,20 +1,20 @@
 // ============================================================
-// DevSnippets - FAB (Compact, professional)
+// DevSnippets - FAB (Compact)
 // ============================================================
 
 import React from 'react';
-import { Pressable, Text, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useHaptics } from '@/hooks';
+import { PlusIcon } from '@/components/icons';
 import { borderRadius } from '@/constants/theme';
 import { palette } from '@/constants/theme';
 
 interface FABProps {
   onPress: () => void;
-  icon?: string;
 }
 
-export function FAB({ onPress, icon = '+' }: FABProps) {
+export function FAB({ onPress }: FABProps) {
   const haptics = useHaptics();
 
   const handlePress = () => {
@@ -28,7 +28,7 @@ export function FAB({ onPress, icon = '+' }: FABProps) {
         onPress={handlePress}
         style={({ pressed }) => [styles.fab, { opacity: pressed ? 0.8 : 1 }]}
       >
-        <Text style={styles.icon}>{icon}</Text>
+        <PlusIcon size={20} color="#FFFFFF" />
       </Pressable>
     </Animated.View>
   );
@@ -48,11 +48,5 @@ const styles = StyleSheet.create({
     backgroundColor: palette.primary,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  icon: {
-    fontSize: 22,
-    color: '#FFFFFF',
-    fontWeight: '300',
-    marginTop: -1,
   },
 });

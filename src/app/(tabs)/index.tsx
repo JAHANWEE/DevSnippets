@@ -15,6 +15,7 @@ import { FAB } from '@/components/ui/fab';
 import { SnippetCard } from '@/components/snippet-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
+import { PlusIcon } from '@/components/icons';
 import { fontSize, spacing, palette, borderRadius } from '@/constants/theme';
 
 export default function HomeScreen() {
@@ -62,7 +63,8 @@ export default function HomeScreen() {
             onPress={() => router.push('/create')}
             style={[styles.newBtn, { borderColor: theme.border }]}
           >
-            <Text style={[styles.newBtnText, { color: theme.textSecondary }]}>+ New</Text>
+            <PlusIcon size={14} color={theme.textSecondary} />
+            <Text style={[styles.newBtnText, { color: theme.textSecondary }]}>New</Text>
           </Pressable>
         </View>
 
@@ -76,13 +78,13 @@ export default function HomeScreen() {
 
         {/* Stats Row */}
         <View style={[styles.statsRow, { borderColor: theme.border }]}>
-          <StatCard icon="◇" label="Snippets" value={statistics.totalSnippets} />
+          <StatCard icon="snippets" label="Snippets" value={statistics.totalSnippets} />
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <StatCard icon="★" label="Starred" value={statistics.totalFavorites} />
+          <StatCard icon="starred" label="Starred" value={statistics.totalFavorites} />
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <StatCard icon="⊡" label="Languages" value={statistics.totalLanguages} />
+          <StatCard icon="languages" label="Languages" value={statistics.totalLanguages} />
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <StatCard icon="▤" label="Files" value={statistics.totalFiles} />
+          <StatCard icon="files" label="Files" value={statistics.totalFiles} />
         </View>
 
         {/* Section: Recent */}
@@ -137,6 +139,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   newBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     borderWidth: 1,
     borderRadius: borderRadius.md,
     paddingHorizontal: 10,

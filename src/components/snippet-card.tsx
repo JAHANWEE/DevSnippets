@@ -8,6 +8,7 @@ import { useTheme } from '@/hooks';
 import { useHaptics } from '@/hooks';
 import { Snippet } from '@/types';
 import { Badge } from './ui/badge';
+import { StarIcon, PinIcon, JSIcon, TSIcon, PythonIcon, GoIcon, RustIcon, GenericLangIcon } from './icons';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 import { formatRelativeTime } from '@/utils';
 
@@ -18,24 +19,24 @@ interface SnippetCardProps {
   index?: number;
 }
 
-const LANGUAGE_ICONS: Record<string, string> = {
-  JavaScript: '🟨',
-  TypeScript: '🔷',
-  React: '⚛️',
-  'React Native': '📱',
-  Python: '🐍',
-  Java: '☕',
-  'C++': '⚙️',
-  Go: '🐹',
-  Rust: '🦀',
-  Swift: '🍎',
-  Kotlin: '🟣',
-  HTML: '🌐',
-  CSS: '🎨',
-  SQL: '🗃️',
-  Shell: '💻',
-  Other: '📄',
-};
+function LanguageIcon({ language, size = 16 }: { language: string; size?: number }) {
+  switch (language) {
+    case 'JavaScript':
+    case 'React':
+    case 'React Native':
+      return <JSIcon size={size} />;
+    case 'TypeScript':
+      return <TSIcon size={size} />;
+    case 'Python':
+      return <PythonIcon size={size} />;
+    case 'Go':
+      return <GoIcon size={size} />;
+    case 'Rust':
+      return <RustIcon size={size} />;
+    default:
+      return <GenericLangIcon size={size} />;
+  }
+}
 
 export function SnippetCard({ snippet, onPress, onFavorite, index = 0 }: SnippetCardProps) {
   const { theme } = useTheme();
@@ -59,13 +60,17 @@ export function SnippetCard({ snippet, onPress, onFavorite, index = 0 }: Snippet
     >
       {/* Language Icon */}
       <View style={styles.iconCol}>
-        <Text style={styles.langIcon}>{LANGUAGE_ICONS[snippet.language] || '📄'}</Text>
+        <LanguageIcon language={snippet.language} size={18} />
       </View>
 
       {/* Content */}
       <View style={styles.content}>
         <View style={styles.titleRow}>
-          {snippet.pinned && <Text style={styles.pin}>📌</Text>}
+          {snippet.pinned && (
+            <View style={styles.pinWrapper}>
+              <PinIcon size={11} color={palette.yellow} />
+            </View>
+          )}
           <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
             {snippet.title}
           </Text>
@@ -89,7 +94,7 @@ export function SnippetCard({ snippet, onPress, onFavorite, index = 0 }: Snippet
         <Text style={[styles.time, { color: theme.textSecondary }]}>
           {formatRelativeTime(snippet.updatedAt)}
         </Text>
-        {snippet.favorite && <Text style={styles.star}>★</Text>}
+        {snippet.favorite && <StarIcon size={12} color={palette.yellow} filled />}
       </View>
     </Pressable>
   );
@@ -101,14 +106,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
   },
   iconCol: {
-    width: 32,
+    width: 28,
     alignItems: 'center',
-  },
-  langIcon: {
-    fontSize: 18,
   },
   content: {
     flex: 1,
@@ -119,8 +121,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  pin: {
-    fontSize: 10,
+  pinWrapper: {
+    marginRight: 2,
   },
   title: {
     fontSize: fontSize.body,
@@ -142,13 +144,9 @@ const styles = StyleSheet.create({
   rightCol: {
     alignItems: 'flex-end',
     marginLeft: 8,
+    gap: 3,
   },
   time: {
     fontSize: fontSize.xs,
-  },
-  star: {
-    fontSize: 12,
-    color: '#ECB22E',
-    marginTop: 2,
   },
 });

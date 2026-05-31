@@ -12,6 +12,7 @@ import { ScreenContainer } from '@/components/ui/screen-container';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
+import { ChevronLeftIcon, RefreshIcon, FolderPlusIcon, FolderIcon, FileIcon, ChevronRightIcon } from '@/components/icons';
 import { formatFileSize } from '@/services/file-system';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 
@@ -65,42 +66,21 @@ export default function FilesScreen() {
   };
 
   const getFileIcon = (item: { isDirectory: boolean; name: string }) => {
-    if (item.isDirectory) return '▸';
+    if (item.isDirectory) return <FolderIcon size={16} color={palette.accent} />;
     const ext = item.name.split('.').pop()?.toLowerCase();
     switch (ext) {
       case 'js':
       case 'jsx':
-        return 'JS';
+        return <FileIcon size={16} color="#ECB22E" />;
       case 'ts':
       case 'tsx':
-        return 'TS';
+        return <FileIcon size={16} color="#36C5F0" />;
       case 'py':
-        return 'PY';
+        return <FileIcon size={16} color="#2EB67D" />;
       case 'json':
-        return '{}';
-      case 'md':
-        return 'MD';
+        return <FileIcon size={16} color={palette.accent} />;
       default:
-        return '··';
-    }
-  };
-
-  const getFileIconColor = (item: { isDirectory: boolean; name: string }) => {
-    if (item.isDirectory) return theme.textSecondary;
-    const ext = item.name.split('.').pop()?.toLowerCase();
-    switch (ext) {
-      case 'js':
-      case 'jsx':
-        return '#ECB22E';
-      case 'ts':
-      case 'tsx':
-        return '#36C5F0';
-      case 'py':
-        return '#2EB67D';
-      case 'json':
-        return palette.accent;
-      default:
-        return theme.textSecondary;
+        return <FileIcon size={16} color={theme.textSecondary} />;
     }
   };
 
@@ -118,15 +98,15 @@ export default function FilesScreen() {
         {/* Toolbar */}
         <View style={[styles.toolbar, { borderColor: theme.border }]}>
           <Pressable onPress={navigateUp} style={styles.toolBtn}>
-            <Text style={[styles.toolIcon, { color: theme.textSecondary }]}>←</Text>
+            <ChevronLeftIcon size={14} color={theme.textSecondary} />
           </Pressable>
           <View style={[styles.toolDivider, { backgroundColor: theme.border }]} />
           <Pressable onPress={() => setShowNewFolder(true)} style={styles.toolBtn}>
-            <Text style={[styles.toolIcon, { color: theme.textSecondary }]}>+ Folder</Text>
+            <FolderPlusIcon size={14} color={theme.textSecondary} />
           </Pressable>
           <View style={[styles.toolDivider, { backgroundColor: theme.border }]} />
           <Pressable onPress={() => loadFiles()} style={styles.toolBtn}>
-            <Text style={[styles.toolIcon, { color: theme.textSecondary }]}>↻</Text>
+            <RefreshIcon size={14} color={theme.textSecondary} />
           </Pressable>
         </View>
 
@@ -169,15 +149,16 @@ export default function FilesScreen() {
                   },
                 ]}
               >
-                <Text style={[styles.fileIcon, { color: getFileIconColor(item) }]}>
+                <View style={styles.fileIconWrapper}>
                   {getFileIcon(item)}
-                </Text>
+                </View>
                 <Text style={[styles.fileName, { color: theme.text }]} numberOfLines={1}>
                   {item.name}
                 </Text>
                 <Text style={[styles.fileMeta, { color: theme.textSecondary }]}>
                   {item.isDirectory ? '' : formatFileSize(item.size)}
                 </Text>
+                {item.isDirectory && <ChevronRightIcon size={14} color={theme.textSecondary} />}
               </Pressable>
             ))
           )}
@@ -216,10 +197,8 @@ const styles = StyleSheet.create({
   toolBtn: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-  },
-  toolIcon: {
-    fontSize: fontSize.caption,
-    fontWeight: '500',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   toolDivider: {
     width: 1,
@@ -243,11 +222,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderBottomWidth: 0.5,
   },
-  fileIcon: {
-    fontSize: 11,
-    fontWeight: '700',
-    fontFamily: 'monospace',
+  fileIconWrapper: {
     width: 24,
+    alignItems: 'center',
   },
   fileName: {
     flex: 1,

@@ -15,6 +15,7 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import { palette } from '@/constants/theme';
+import { CodeIcon } from '@/components/icons';
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -81,7 +82,7 @@ export default function SplashScreen() {
           <View style={[styles.logoDot, styles.dotBottomLeft, { backgroundColor: palette.yellow }]} />
           <View style={[styles.logoDot, styles.dotBottomRight, { backgroundColor: palette.red }]} />
           <View style={styles.logoCenter}>
-            <Text style={styles.logoCenterText}>◇</Text>
+            <CodeIcon size={18} color="#FFFFFF" />
           </View>
         </View>
       </Animated.View>
@@ -145,11 +146,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#611F69',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logoCenterText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '300',
   },
   title: {
     fontSize: 28,

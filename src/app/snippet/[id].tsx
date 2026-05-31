@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { LanguagePicker } from '@/components/language-picker';
 import { TagInput } from '@/components/tag-input';
 import { copyToClipboard, shareSnippet, exportAsFile, exportAsJSON } from '@/services/export';
+import { StarIcon, PinIcon, CopyIcon, ShareIcon, DownloadIcon, BoltIcon, DuplicateIcon, TrashIcon, ChevronLeftIcon } from '@/components/icons';
 import { formatRelativeTime } from '@/utils';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
 
@@ -119,8 +120,9 @@ export default function SnippetDetailScreen() {
     <View style={[styles.screen, { backgroundColor: theme.background, paddingTop: insets.top }]}>
       {/* Top bar */}
       <View style={[styles.topBar, { borderBottomColor: theme.border }]}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <Text style={[styles.backText, { color: theme.textSecondary }]}>← Back</Text>
+        <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backBtn}>
+          <ChevronLeftIcon size={16} color={theme.textSecondary} />
+          <Text style={[styles.backText, { color: theme.textSecondary }]}>Back</Text>
         </Pressable>
         <View style={styles.topActions}>
           {editing ? (
@@ -205,16 +207,14 @@ export default function SnippetDetailScreen() {
             {/* Actions toolbar */}
             <View style={[styles.actionsBar, { borderColor: theme.border }]}>
               <Pressable onPress={() => { toggleFavorite(id!); loadSnippet(); haptics.light(); }} style={styles.actionBtn}>
-                <Text style={[styles.actionIcon, { color: snippet.favorite ? palette.yellow : theme.textSecondary }]}>
-                  {snippet.favorite ? '★' : '☆'}
-                </Text>
+                <StarIcon size={16} color={snippet.favorite ? palette.yellow : theme.textSecondary} filled={snippet.favorite} />
                 <Text style={[styles.actionLabel, { color: theme.textSecondary }]}>Star</Text>
               </Pressable>
 
               <View style={[styles.actionDivider, { backgroundColor: theme.border }]} />
 
               <Pressable onPress={() => { togglePin(id!); loadSnippet(); haptics.light(); }} style={styles.actionBtn}>
-                <Text style={[styles.actionIcon, { color: theme.textSecondary }]}>📌</Text>
+                <PinIcon size={14} color={snippet.pinned ? palette.yellow : theme.textSecondary} />
                 <Text style={[styles.actionLabel, { color: theme.textSecondary }]}>
                   {snippet.pinned ? 'Unpin' : 'Pin'}
                 </Text>
@@ -223,14 +223,14 @@ export default function SnippetDetailScreen() {
               <View style={[styles.actionDivider, { backgroundColor: theme.border }]} />
 
               <Pressable onPress={handleShare} style={styles.actionBtn}>
-                <Text style={[styles.actionIcon, { color: theme.textSecondary }]}>↗</Text>
+                <ShareIcon size={14} color={theme.textSecondary} />
                 <Text style={[styles.actionLabel, { color: theme.textSecondary }]}>Share</Text>
               </Pressable>
 
               <View style={[styles.actionDivider, { backgroundColor: theme.border }]} />
 
               <Pressable onPress={handleExport} style={styles.actionBtn}>
-                <Text style={[styles.actionIcon, { color: theme.textSecondary }]}>↓</Text>
+                <DownloadIcon size={14} color={theme.textSecondary} />
                 <Text style={[styles.actionLabel, { color: theme.textSecondary }]}>Export</Text>
               </Pressable>
 
@@ -242,7 +242,7 @@ export default function SnippetDetailScreen() {
                 }}
                 style={styles.actionBtn}
               >
-                <Text style={[styles.actionIcon, { color: palette.accent }]}>⚡</Text>
+                <BoltIcon size={14} color={palette.accent} />
                 <Text style={[styles.actionLabel, { color: palette.accent }]}>AI</Text>
               </Pressable>
             </View>
@@ -275,6 +275,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderBottomWidth: 0.5,
+  },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   backText: {
     fontSize: fontSize.caption,
@@ -340,10 +345,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 10,
-  },
-  actionIcon: {
-    fontSize: 16,
-    marginBottom: 2,
+    gap: 3,
   },
   actionLabel: {
     fontSize: 10,
