@@ -90,8 +90,8 @@ export default function OnboardingScreen() {
     <View style={styles.slide}>
       <Image source={item.image} style={styles.backgroundImage} resizeMode="cover" />
       <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.2)', 'rgba(0,0,0,0.8)', '#000000']}
-        locations={[0, 0.4, 0.65, 1]}
+        colors={['#000000', 'rgba(0,0,0,0.8)', 'rgba(0,0,0,0.2)', 'transparent']}
+        locations={[0, 0.35, 0.6, 1]}
         style={styles.gradient}
       />
     </View>
@@ -125,8 +125,8 @@ export default function OnboardingScreen() {
         </Pressable>
       )}
 
-      {/* Bottom content */}
-      <View style={[styles.bottomContent, { paddingBottom: insets.bottom + 20 }]} pointerEvents="box-none">
+      {/* Top content */}
+      <View style={[styles.topContent, { paddingTop: insets.top + 60 }]} pointerEvents="box-none">
         <Text style={styles.title}>{STEPS[currentStep].title}</Text>
         <Text style={styles.description}>{STEPS[currentStep].description}</Text>
 
@@ -139,7 +139,10 @@ export default function OnboardingScreen() {
             />
           ))}
         </View>
+      </View>
 
+      {/* Bottom area */}
+      <View style={[styles.bottomContent, { paddingBottom: insets.bottom + 20 }]} pointerEvents="box-none">
         {/* Get started button on last slide */}
         {isLastStep && (
           <Button
@@ -187,6 +190,14 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: fontSize.caption,
     fontWeight: '500',
+  },
+  topContent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 24,
+    zIndex: 5,
   },
   bottomContent: {
     position: 'absolute',
