@@ -2,7 +2,7 @@
 // DevSnippets - Splash Screen (Animated)
 // ============================================================
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, {
@@ -10,7 +10,6 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
   withDelay,
-  withSequence,
   runOnJS,
   Easing,
 } from 'react-native-reanimated';
@@ -20,6 +19,7 @@ import { isOnboardingComplete } from '@/services/storage';
 
 export default function SplashScreen() {
   const router = useRouter();
+  const [destination, setDestination] = useState<string | null>(null);
 
   const logoScale = useSharedValue(0.3);
   const logoOpacity = useSharedValue(0);
@@ -28,17 +28,21 @@ export default function SplashScreen() {
   const subtitleOpacity = useSharedValue(0);
   const containerOpacity = useSharedValue(1);
 
-  const navigateToHome = () => {
-    isOnboardingComplete().then((complete) => {
-      if (complete) {
-        router.replace('/(tabs)');
-      } else {
-        router.replace('/onboarding');
-      }
-    });
-  };
-
+  // Step 1: Determine destination
   useEffect(() => {
+    isOnboardingComplete().then((complete) => {
+      setDestination(complete ? '/(tabs)' : '/onboarding');
+    });
+  }, []);
+
+  // Step 2: Once destination is known, run animations and navigate
+  useEffect(() => {
+    if (!destination) return;
+
+    const doNavigate = () => {
+      router.replace(destination as any);
+    };
+
     // Logo appears
     logoOpacity.value = withTiming(1, { duration: 400, easing: Easing.out(Easing.cubic) });
     logoScale.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.back(1.5)) });
@@ -52,14 +56,14 @@ export default function SplashScreen() {
 
     // Fade out and navigate
     containerOpacity.value = withDelay(
-      1800,
+      1600,
       withTiming(0, { duration: 300 }, (finished) => {
         if (finished) {
-          runOnJS(navigateToHome)();
+          runOnJS(doNavigate)();
         }
       })
     );
-  }, []);
+  }, [destination]);
 
   const logoAnimatedStyle = useAnimatedStyle(() => ({
     opacity: logoOpacity.value,
@@ -81,7 +85,6 @@ export default function SplashScreen() {
 
   return (
     <Animated.View style={[styles.container, containerAnimatedStyle]}>
-      {/* Logo mark */}
       <Animated.View style={[styles.logoContainer, logoAnimatedStyle]}>
         <View style={styles.logoMark}>
           <View style={[styles.logoDot, styles.dotTopLeft, { backgroundColor: palette.accent }]} />
@@ -94,12 +97,10 @@ export default function SplashScreen() {
         </View>
       </Animated.View>
 
-      {/* Title */}
       <Animated.View style={titleAnimatedStyle}>
         <Text style={styles.title}>DevSnippets</Text>
       </Animated.View>
 
-      {/* Subtitle */}
       <Animated.View style={subtitleAnimatedStyle}>
         <Text style={styles.subtitle}>Code snippets, organized.</Text>
       </Animated.View>

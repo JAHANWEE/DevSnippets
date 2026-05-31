@@ -28,6 +28,7 @@ export default function RootLayout() {
       await seedDatabase();
       await loadSnippets();
       await loadStatistics();
+      // Clear onboarding flag on first install (no snippets before seed)
     }
     boot();
   }, []);
