@@ -6,6 +6,8 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Pressable, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import { useTheme } from '@/hooks';
 import { useHaptics } from '@/hooks';
 import { useSnippetsStore, useAppStore } from '@/store';
@@ -26,6 +28,35 @@ export default function ImportScreen() {
   const [importing, setImporting] = useState(false);
   const [preview, setPreview] = useState<{ title: string; language: string }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const handlePickFile = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'application/json',
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled || !result.assets[0]) return;
+      const file = new File(result.assets[0].uri);
+      const content = await file.text();
+      setJsonInput(content);
+      setError(null);
+      setPreview(null);
+      // Auto-preview
+      try {
+        const parsed = JSON.parse(content);
+        if (parsed.snippets && Array.isArray(parsed.snippets)) {
+          setPreview(
+            parsed.snippets.map((s: any) => ({
+              title: s.title || 'Untitled',
+              language: s.language || 'Unknown',
+            }))
+          );
+        }
+      } catch {}
+    } catch {
+      setError('Failed to read file');
+    }
+  };
 
   const handlePreview = () => {
     setError(null);
@@ -79,8 +110,16 @@ export default function ImportScreen() {
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={[styles.label, { color: theme.textSecondary }]}>
-          Paste a DevSnippets JSON backup below:
+          Import from a JSON backup file or paste content below:
         </Text>
+
+        <Button
+          title="Pick JSON file from device"
+          onPress={handlePickFile}
+          variant="secondary"
+          fullWidth
+          style={{ marginBottom: 12 }}
+        />
 
         <View style={[styles.inputContainer, { borderColor: theme.border, backgroundColor: theme.background }]}>
           <TextInput

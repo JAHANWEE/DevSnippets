@@ -17,36 +17,36 @@ interface LanguagePickerProps {
 function LangIcon({ lang }: { lang: string }) {
   switch (lang) {
     case 'JavaScript':
-      return <JSIcon size={14} />;
+      return <JSIcon size={12} />;
     case 'TypeScript':
-      return <TSIcon size={14} />;
+      return <TSIcon size={12} />;
     case 'React':
     case 'React Native':
-      return <ReactIcon size={14} />;
+      return <ReactIcon size={12} />;
     case 'Python':
-      return <PythonIcon size={14} />;
+      return <PythonIcon size={12} />;
     case 'Java':
-      return <JavaIcon size={14} />;
+      return <JavaIcon size={12} />;
     case 'C++':
-      return <CppIcon size={14} />;
+      return <CppIcon size={12} />;
     case 'Go':
-      return <GoIcon size={14} />;
+      return <GoIcon size={12} />;
     case 'Rust':
-      return <RustIcon size={14} />;
+      return <RustIcon size={12} />;
     case 'Swift':
-      return <SwiftIcon size={14} />;
+      return <SwiftIcon size={12} />;
     case 'Kotlin':
-      return <KotlinIcon size={14} />;
+      return <KotlinIcon size={12} />;
     case 'HTML':
-      return <HtmlIcon size={14} />;
+      return <HtmlIcon size={12} />;
     case 'CSS':
-      return <CssIcon size={14} />;
+      return <CssIcon size={12} />;
     case 'SQL':
-      return <SqlIcon size={14} />;
+      return <SqlIcon size={12} />;
     case 'Shell':
-      return <ShellIcon size={14} />;
+      return <ShellIcon size={12} />;
     default:
-      return <GenericLangIcon size={14} />;
+      return <GenericLangIcon size={12} />;
   }
 }
 
@@ -144,20 +144,21 @@ export function LanguageFilter({
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: spacing.sm,
+    paddingVertical: 6,
     gap: 6,
+    paddingRight: 16,
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
+    paddingVertical: 6,
+    borderRadius: 6,
+    borderWidth: 0.5,
     gap: 5,
   },
   label: {
-    fontSize: fontSize.xs,
+    fontSize: 12,
     fontWeight: '500',
   },
 });

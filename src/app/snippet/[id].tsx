@@ -11,6 +11,7 @@ import { useHaptics } from '@/hooks';
 import { useSnippetsStore, useAppStore } from '@/store';
 import { Snippet } from '@/types';
 import { getSnippetById } from '@/database/snippets';
+import { addRecentSnippetId } from '@/services/storage';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CodeBlock } from '@/components/ui/code-block';
@@ -18,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { LanguagePicker } from '@/components/language-picker';
 import { TagInput } from '@/components/tag-input';
 import { copyToClipboard, shareSnippet, exportAsFile, exportAsJSON } from '@/services/export';
+import { AttachmentList } from '@/components/attachment-list';
 import { StarIcon, PinIcon, CopyIcon, ShareIcon, DownloadIcon, BoltIcon, DuplicateIcon, TrashIcon, ChevronLeftIcon } from '@/components/icons';
 import { formatRelativeTime } from '@/utils';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
@@ -54,6 +56,8 @@ export default function SnippetDetailScreen() {
       setEditLanguage(s.language);
       setEditTags(s.tags);
       setEditNotes(s.notes);
+      // Track recently viewed
+      addRecentSnippetId(id);
     }
   };
 
@@ -203,6 +207,9 @@ export default function SnippetDetailScreen() {
                 <Text style={[styles.notesText, { color: theme.text }]}>{snippet.notes}</Text>
               </View>
             ) : null}
+
+            {/* Attachments */}
+            <AttachmentList snippetId={id!} />
 
             {/* Actions toolbar */}
             <View style={[styles.actionsBar, { borderColor: theme.border }]}>

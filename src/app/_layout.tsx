@@ -14,6 +14,7 @@ import { seedDatabase } from '@/database/seed';
 import { ensureDirectories } from '@/services/file-system';
 import { isOnboardingComplete } from '@/services/storage';
 import { Toast } from '@/components/ui/toast';
+import { OfflineBanner } from '@/components/ui/offline-banner';
 
 export default function RootLayout() {
   const initialize = useAppStore((s) => s.initialize);
@@ -36,6 +37,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+      <OfflineBanner />
       <Toast />
       <Stack
         screenOptions={{
