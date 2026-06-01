@@ -16,6 +16,7 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const SECURE_KEYS = {
+  OPENROUTER_API_KEY: 'openrouter_api_key',
   OPENAI_API_KEY: 'openai_api_key',
   GEMINI_API_KEY: 'gemini_api_key',
   CLAUDE_API_KEY: 'claude_api_key',

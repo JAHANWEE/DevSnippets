@@ -5,18 +5,18 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTheme } from '@/hooks';
-import { useHaptics } from '@/hooks';
+import { useTheme, useHaptics } from '@/hooks';
 import { useAppStore, useSnippetsStore } from '@/store';
 import { ScreenContainer } from '@/components/ui/screen-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getAvailableProviders } from '@/services/ai-provider';
-import { getAPIKey, setAPIKey, deleteAPIKey, hasAPIKey } from '@/services/secure-store';
+import { setAPIKey, deleteAPIKey, hasAPIKey } from '@/services/secure-store';
 import { exportAllSnippets } from '@/services/export';
 import { getStorageUsage, formatFileSize } from '@/services/file-system';
 import { APP_NAME, APP_VERSION } from '@/constants';
 import { borderRadius, fontSize, spacing, palette } from '@/constants/theme';
+import { AIProviderId } from '@/types';
 
 export default function SettingsScreen() {
   const { theme } = useTheme();
@@ -32,8 +32,18 @@ export default function SettingsScreen() {
   const providers = getAvailableProviders();
 
   useEffect(() => {
-    checkKeys();
-    loadStorage();
+    const loadInitialData = async () => {
+      const keys: Record<string, boolean> = {};
+      for (const p of getAvailableProviders()) {
+        keys[p.id] = await hasAPIKey(p.id);
+      }
+      setHasKey(keys);
+
+      const usage = await getStorageUsage();
+      setStorageInfo(usage);
+    };
+
+    loadInitialData();
   }, []);
 
   const checkKeys = async () => {
@@ -44,18 +54,18 @@ export default function SettingsScreen() {
     setHasKey(keys);
   };
 
-  const loadStorage = async () => {
-    const usage = await getStorageUsage();
-    setStorageInfo(usage);
-  };
-
   const handleSaveKey = async () => {
     if (apiKeyInput.trim()) {
-      await setAPIKey(aiProvider as any, apiKeyInput.trim());
+      const key = apiKeyInput.trim();
+      const provider = key.startsWith('sk-or-') ? 'openrouter' : aiProvider as AIProviderId;
+      await setAPIKey(provider, key);
+      if (provider !== aiProvider) {
+        await setAIProvider(provider);
+      }
       setApiKeyInput('');
       await checkKeys();
       haptics.success();
-      showToast('API key saved');
+      showToast(provider === 'openrouter' ? 'OpenRouter API key saved' : 'API key saved');
     }
   };
 
@@ -66,7 +76,7 @@ export default function SettingsScreen() {
         text: 'Remove',
         style: 'destructive',
         onPress: async () => {
-          await deleteAPIKey(provider as any);
+          await deleteAPIKey(provider as AIProviderId);
           await checkKeys();
           haptics.medium();
           showToast('Key removed');
@@ -143,7 +153,7 @@ export default function SettingsScreen() {
             label={`${providers.find((p) => p.id === aiProvider)?.name} API Key`}
             value={apiKeyInput}
             onChangeText={setApiKeyInput}
-            placeholder="sk-..."
+            placeholder={aiProvider === 'openrouter' ? 'sk-or-...' : 'sk-...'}
             secureTextEntry
             containerStyle={{ marginBottom: spacing.sm }}
           />

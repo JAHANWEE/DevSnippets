@@ -33,8 +33,10 @@ export interface FileItem {
   modifiedAt: string;
 }
 
+export type AIProviderId = 'openrouter' | 'openai' | 'gemini' | 'claude';
+
 export interface AIProvider {
-  id: 'openai' | 'gemini' | 'claude';
+  id: AIProviderId;
   name: string;
   model: string;
   baseUrl: string;
